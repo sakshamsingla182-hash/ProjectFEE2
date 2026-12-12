@@ -1,3 +1,4 @@
+
 import { useState, useMemo } from 'react'
 import { AIRPORTS, SPECIAL_FARES, generateFlights } from '../data/flightsData.js'
 import { useBucket } from '../context/BucketContext.jsx'
@@ -20,14 +21,11 @@ export default function Flights() {
 
   const { addItem, isInBucket } = useBucket()
 
-  // derived values
   const originLabel = AIRPORTS.find((a) => a.id === fromId)?.label
   const destLabel = AIRPORTS.find((a) => a.id === toId)?.label
 
-  // "To" list filters out the selected "From" airport
   const toAirports = AIRPORTS.filter((a) => a.id !== fromId)
 
-  // if user picks same airport for both, auto-fix "To"
   const handleFromChange = (id) => {
     setFromId(id)
     if (id === toId) {
@@ -60,7 +58,6 @@ export default function Flights() {
         className="mt-8 rounded-2xl border border-ink/10 bg-white p-5 dark:border-cream/10 dark:bg-ink-soft sm:p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {/* From airport */}
           <Field label="From">
             <select value={fromId} onChange={(e) => handleFromChange(e.target.value)} className="vv-select">
               {AIRPORTS.map((a) => (
@@ -69,7 +66,6 @@ export default function Flights() {
             </select>
           </Field>
 
-          {/* To airport */}
           <Field label="To">
             <select value={toId} onChange={(e) => { setToId(e.target.value); setSearched(false) }} className="vv-select">
               {toAirports.map((a) => (
@@ -78,12 +74,10 @@ export default function Flights() {
             </select>
           </Field>
 
-          {/* Date */}
           <Field label="Date">
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="vv-select" />
           </Field>
 
-          {/* Passengers */}
           <Field label="Passengers">
             <input
               type="number"
@@ -95,7 +89,6 @@ export default function Flights() {
             />
           </Field>
 
-          {/* Class */}
           <Field label="Class">
             <select value={travelClass} onChange={(e) => setTravelClass(e.target.value)} className="vv-select">
               <option>Economy</option>
@@ -103,7 +96,6 @@ export default function Flights() {
             </select>
           </Field>
 
-          {/* Special Fare */}
           <Field label="Special Fare">
             <select value={fareId} onChange={(e) => setFareId(e.target.value)} className="vv-select">
               {SPECIAL_FARES.map((f) => (
@@ -157,6 +149,7 @@ export default function Flights() {
                         </p>
                       </div>
                     </div>
+
                     <div className="flex items-center justify-between gap-4 sm:justify-end">
                       <div className="text-right">
                         <EstimatedPrice amount={totalPrice} per={passengers > 1 ? `for ${passengers}` : ''} className="text-ink dark:text-cream" />
@@ -167,6 +160,7 @@ export default function Flights() {
                           )}
                         </div>
                       </div>
+
                       <button
                         type="button"
                         disabled={inBucket}
@@ -178,6 +172,14 @@ export default function Flights() {
                             subtitle: `${flight.airline} ${flight.code} · ${flight.travelClass}${flight.fareType !== 'Regular' ? ' · ' + flight.fareType : ''} · ${passengers} pax`,
                             accent: 'peacock',
                             cost: totalPrice,
+                            flightDetails: {
+                              airline_name: flight.airline,
+                              source_city: AIRPORTS.find((a) => a.id === fromId).city,
+                              destination_city: AIRPORTS.find((a) => a.id === toId).city,
+                              departure_time: `${date} ${flight.departure}:00`,
+                              arrival_time: `${date} ${flight.arrival}:00`,
+                              fare: totalPrice
+                            }
                           })
                         }
                         className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-cream disabled:opacity-50 dark:bg-cream dark:text-ink"
@@ -204,7 +206,3 @@ function Field({ label, children }) {
     </label>
   )
 }
-
-
-
-

@@ -49,20 +49,36 @@ export default function CityCard({ city, stateId, accent, compact = false }) {
           </Link>
           <button
             type="button"
-            onClick={() =>
-              toggleWishlist({
-                id: wishId,
-                type: 'city',
-                title: city.name,
-                subtitle: `City in ${city.stateName || ''}`.trim(),
-                scene: city.scene,
-                accent,
-                bestSeason: city.bestSeason,
-                budgetTier: city.budgetTier,
-                cost: city.costPerDay?.standard,
-                link: `/destination/${stateId}/${city.id}`,
-              })
-            }
+            onClick={(e) => {
+  e.preventDefault()
+  e.stopPropagation()
+  toggleWishlist({
+    id: wishId,
+    type: 'city',
+    title: city.name,
+    subtitle: `City in ${city.stateName || ''}`.trim(),
+    scene: city.scene,
+    accent,
+    bestSeason: city.bestSeason,
+    budgetTier: city.budgetTier,
+    cost: city.costPerDay?.standard,
+    link: `/destination/${stateId}/${city.id}`,
+  })
+}}
+            // onClick={() =>
+            //   toggleWishlist({
+            //     id: wishId,
+            //     type: 'city',
+            //     title: city.name,
+            //     subtitle: `City in ${city.stateName || ''}`.trim(),
+            //     scene: city.scene,
+            //     accent,
+            //     bestSeason: city.bestSeason,
+            //     budgetTier: city.budgetTier,
+            //     cost: city.costPerDay?.standard,
+            //     link: `/destination/${stateId}/${city.id}`,
+            //   })
+            // }
             aria-pressed={saved}
             aria-label={saved ? `Remove ${city.name} from wishlist` : `Add ${city.name} to wishlist`}
             className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
